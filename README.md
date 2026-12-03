@@ -4,7 +4,7 @@
 
 **Your coding agents. Your Gemini subscriptions. Zero-dependency native HTTP/2.**
 
-Use your eligible Google Gemini accounts in **Pi**, **OpenClaw**, **OpenCode**, **Claude Code**, **Cursor**, **Cline**, **Roo Code**, **Codex CLI**, **MCP clients**, **standalone Unix CLI**, and OpenAI SDKs—via standalone in-process plugins/CLI (no server needed) or a self-hosted Node.js gateway with multi-account pooling and native `POST /mcp`.
+Use your eligible Google Gemini accounts in **Pi**, **OpenClaw**, **OpenCode**, **Magpie**, **Claude Code**, **Cursor**, **Cline**, **Roo Code**, **Codex CLI**, **MCP clients**, **standalone Unix CLI**, and OpenAI SDKs—via standalone in-process plugins/CLI (no server needed) or a self-hosted Node.js gateway with multi-account pooling and native `POST /mcp`.
 
 [![CI](https://github.com/ShawTim/gemini-app2api/actions/workflows/ci.yml/badge.svg)](https://github.com/ShawTim/gemini-app2api/actions/workflows/ci.yml)
 [![pi-gemini-app on npm](https://img.shields.io/npm/v/pi-gemini-app?logo=npm&label=pi-gemini-app)](https://www.npmjs.com/package/pi-gemini-app)
@@ -35,17 +35,18 @@ Use your eligible Google Gemini accounts in **Pi**, **OpenClaw**, **OpenCode**, 
 
 ![gemini-app2api — Zero-Dependency Native Extensions for Pi, OpenClaw, OpenCode, MCP & CLI](docs/assets/extensions-overview.jpg)
 
-<a id="pi-extension"></a><a id="openclaw-plugin"></a><a id="cli-package"></a>
+<a id="pi-extension"></a><a id="openclaw-plugin"></a><a id="cli-package"></a><a id="magpie-plugin"></a>
 
 | Host | Install / Run | Sign In & Key Commands | Links & Guide |
 |---|---|---|---|
 | **Pi / GooeyPi** | `pi install npm:pi-gemini-app` | `/login gemini-app` · `/gemini-quota` | [npm](https://www.npmjs.com/package/pi-gemini-app) · [Pi Packages](https://pi.dev/packages/pi-gemini-app?name=pi-gemini-app) · [Guide](extensions/pi/README.md) |
 | **OpenClaw** | `openclaw plugins install openclaw-gemini-app` *(or `npm:openclaw-gemini-app`)* | `openclaw models auth login --provider gemini-app` · `/usage` | [npm](https://www.npmjs.com/package/openclaw-gemini-app) · [ClawHub](https://clawhub.ai/shawtim/plugins/openclaw-gemini-app) · [Guide](extensions/openclaw/README.md) |
 | **OpenCode** | V2: `opencode plugin add opencode-gemini-app` (V1: `"plugin": ["opencode-gemini-app"]` in `opencode.json`) | `/connect` (`gemini-app`) | [npm](https://www.npmjs.com/package/opencode-gemini-app) · [Guide](extensions/opencode/README.md) |
+| **Magpie** | `git clone https://github.com/iwinux/gemini-app2api.git && magpie plugin add "$PWD/gemini-app2api/extensions/magpie"` *(from the checkout, not npm)* | `magpie plugin login gemini-app` (paste redirect URL) | [Guide](extensions/magpie/README.md) |
 | **Standalone MCP (stdio)** | `npx -y mcp-gemini-app` | `npx -y mcp-gemini-app login` · `quota` | [npm](https://www.npmjs.com/package/mcp-gemini-app) · [Guide](extensions/mcp/README.md) |
 | **Standalone CLI** | `npm i -g gemini-app-cli` *(or `npx -y gemini-app-cli ask "..."`)* | `gemini-app login` · `ask` · `search` · `--schema` · `--tools readonly` | [npm](https://www.npmjs.com/package/gemini-app-cli) · [Guide](extensions/cli/README.md) · [SKILL](extensions/cli/SKILL.md) |
 
-All 5 standalone packages run in-process over direct single-account Google OAuth HTTP/2 (no gateway server required; `15s` PING keepalives, `HTTPS_PROXY` support, 256 tools, parallel multimodal image uploads, automatic Free-tier `gemini-auto` filtering). The standalone CLI (`gemini-app-cli`) is built for one-shot pipelines, CI, and bash-enabled coding agents—adding validated JSON Schema outputs (`--schema`), local file/image attachments (`-f`/`-i`), and an opt-in read-only workspace loop (`--tools readonly` with `read`/`grep`/`find`/`ls`, zero writes, zero shell execution).
+All 6 standalone packages run in-process over direct single-account Google OAuth HTTP/2 (no gateway server required; `15s` PING keepalives, `HTTPS_PROXY` support, 256 tools, parallel multimodal image uploads, automatic Free-tier `gemini-auto` filtering). The standalone CLI (`gemini-app-cli`) is built for one-shot pipelines, CI, and bash-enabled coding agents—adding validated JSON Schema outputs (`--schema`), local file/image attachments (`-f`/`-i`), and an opt-in read-only workspace loop (`--tools readonly` with `read`/`grep`/`find`/`ls`, zero writes, zero shell execution). The magpie plugin is the OpenCode extension's provider in magpie's plugin shape, installed from this checkout: it exports both the `gemini-app` provider and its two OAuth sign-in methods (paste-redirect first, for magpie in a container).
 
 ### Path B — Self-Hosted Multi-Account OpenAI-Compatible & MCP Gateway
 
@@ -210,6 +211,7 @@ Empirical `GetUsageInfo` observations on Gemini AI Pro accounts (`neon_pro_polic
 | [Pi Extension (`extensions/pi/README.md`)](extensions/pi/README.md) | Standalone `pi-gemini-app` plugin for Pi Coding Agent & GooeyPi |
 | [OpenClaw Plugin (`extensions/openclaw/README.md`)](extensions/openclaw/README.md) | Standalone `openclaw-gemini-app` provider plugin for OpenClaw & ClawHub |
 | [OpenCode Plugin (`extensions/opencode/README.md`)](extensions/opencode/README.md) | Standalone `opencode-gemini-app` native provider plugin for OpenCode (Bun & Node) |
+| [Magpie Plugin (`extensions/magpie/README.md`)](extensions/magpie/README.md) | `gemini-app` provider for magpie, installed from this checkout (`magpie plugin add …/extensions/magpie`) |
 | [MCP Server (`extensions/mcp/README.md`)](extensions/mcp/README.md) | Standalone stdio MCP server (`ask_gemini`, `gemini_search`, `gemini_quota`) |
 | [Standalone CLI (`extensions/cli/README.md`)](extensions/cli/README.md) | Non-interactive Unix CLI (`gemini-app-cli`) with `--schema`, `-f`/`-i`, `search`, and `--tools readonly` + bundled [SKILL.md](extensions/cli/SKILL.md) |
 | [API Support (`docs/API_SUPPORT.md`)](docs/API_SUPPORT.md) | Endpoints, tools, structured outputs, images, `native_search`, error codes |

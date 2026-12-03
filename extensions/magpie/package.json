@@ -1,0 +1,29 @@
+{
+  "name": "magpie-gemini-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./index.mjs",
+  "description": "Google Gemini (AI Pro / Ultra / Free) as a magpie provider: the web app's native HTTP/2 endpoint spoken directly, no gateway server",
+  "magpie": {
+    "name": "Gemini App APIs",
+    "icon": "gemini-color",
+    "maxConcurrency": 2
+  },
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "opencode-plugin",
+    "gemini",
+    "gemini-app",
+    "oauth",
+    "http2"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}
