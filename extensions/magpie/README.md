@@ -92,6 +92,7 @@ never as a chat model.
 | What is dropped | `tools`, `tool_choice`, `parallel_tool_calls`, `response_format` — native search refuses them, and magpie's own search turns carry none |
 | Unchanged | the thinking level the caller asked for (`reasoning_effort`), `stream`, and every other model: a chat turn is forwarded untouched |
 | Free accounts | the searcher survives the Free tier's model filter, which narrows the chat models alone |
+| Effort | `low`/`medium`/`high` declared, so Settings offers a level beside the searcher; a level above none also raises magpie's reply room (8192 / 14096, 4096 with none) |
 | Hiding it | tick it out of an agent's model list in magpie's settings; it stays a searcher either way (`disabled: true` would not — magpie drops the model, and the searcher with it) |
 
 ## Options
