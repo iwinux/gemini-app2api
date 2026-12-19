@@ -140,6 +140,8 @@ export function createOpenCodeAuthHook({
   defaultProfile = DEFAULT_OAUTH_PROFILE,
   openTurn,
   uploadImages,
+  nativeToolRunner,
+  allowModelDowngrade = false,
   now = Date.now,
 } = {}) {
   const subscriptionFetch = fetchGoogleSubscription || fetchGoogleUsageInfo || defaultFetchGoogleSubscription;
@@ -492,6 +494,8 @@ export function createOpenCodeAuthHook({
         getAccountEpoch: () => accountEpoch,
         ...(openTurn ? { openTurn } : {}),
         ...(uploadImages ? { uploadImages } : {}),
+        ...(nativeToolRunner ? { nativeToolRunner } : {}),
+        ...(allowModelDowngrade ? { allowModelDowngrade: true } : {}),
         streamThoughts: effectiveStreamThoughts,
         prefixCache: effectivePrefixCache,
         timeoutMs: effectiveTimeoutMs,

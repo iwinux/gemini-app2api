@@ -125,6 +125,7 @@ export async function runNativeSearchDiagnostic({
   timeoutMs = 180000,
   maxPromptBytes,
   allowNativeTools = false,
+  allowModeMismatch = false,
   timing,
   executeTurn,
 } = {}) {
@@ -412,7 +413,7 @@ export async function runNativeSearchDiagnostic({
       allowNativeTools && isNativeToolThinkingPromotionAllowed(toolMode, model, thinkingLevel)
         ? (result.thinkingLevel === 0 || result.thinkingLevel === 1)
         : result.thinkingLevel === thinkingLevel;
-    if (result.resolvedModeCategory !== expectedMode || !thinkingOk) {
+    if (!allowModeMismatch && (result.resolvedModeCategory !== expectedMode || !thinkingOk)) {
       report = fail("NATIVE_THINKING_MISMATCH");
     } else {
       const finalCount = matchedToolEvents.filter(
@@ -560,6 +561,7 @@ export async function runNativeToolTurn({ provider, accountId, body, onDelta, co
     model: body.model,
     thinkingLevel: body.thinking_level,
     toolMode: isYoutube ? "youtube_tool" : "google",
+    allowModeMismatch: provider.allowModelDowngrade === true,
     maxPromptBytes: effectiveMaxPromptBytes,
     ...(provider.deleteConversation ? { deleteConversation: provider.deleteConversation } : {}),
     allowNativeTools: true,

@@ -455,6 +455,27 @@ test('magpie’s searcher is a model of its own, named, text-only, marked search
   assert.deepEqual(Object.keys(models), ['gemini-auto', 'gemini-search']);
 });
 
+test('a search turn is run by the native tool runner, not an ordinary chat turn', async () => {
+  const runs = [];
+  const fetch = await fetchOf({
+    nativeToolRunner: async (req) => {
+      runs.push(req);
+      return { id: 'r1', model: req.body.model, content: 'grounded answer', annotations: [], calls: [] };
+    },
+  });
+  const res = await fetch(...post({
+    model: 'gemini-search',
+    stream: false,
+    messages: [{ role: 'user', content: 'who won' }],
+  }));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.choices[0].message.content, 'grounded answer');
+  assert.equal(runs.length, 1);
+  assert.equal(runs[0].body.model, 'gemini-hydrogen');
+  assert.equal(runs[0].body.native_search, true);
+});
+
 test('a search turn goes out as gemini-hydrogen with native search, and nothing else changes', async () => {
   const seen = [];
   const inner = async (input, init) => {

@@ -137,7 +137,7 @@ bun test extensions/magpie/test/      # or: node --test extensions/magpie/test/
 node --test extensions/magpie/test/   # Node 22+, no dependencies
 ```
 
-Eighteen offline tests: the config hook and its models, the tier-dependent model list, sign-in
+Nineteen offline tests: the config hook and its models, the tier-dependent model list, sign-in
 method order, the allowance card, and the OpenAI responses built from a scripted native turn (SSE,
 one completion, tool calls, a Free account's routing, a precondition failure, a search turn's
 rewrite). Nothing signs in and nothing reaches Google — the transport and the OAuth helpers are

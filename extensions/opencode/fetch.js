@@ -209,6 +209,8 @@ export function createOpenCodeFetch({
   getAccountEpoch = null,
   openTurn = defaultOpenDirectTurn,
   uploadImages,
+  nativeToolRunner,
+  allowModelDowngrade = false,
   automaticRecoveryKind = defaultAutomaticRecoveryKind,
   fallbackFetch = globalThis.fetch,
   timeoutMs = DEFAULT_TIMEOUT_MS,
@@ -221,6 +223,9 @@ export function createOpenCodeFetch({
 } = {}) {
   if (typeof resolveAccessToken !== 'function') {
     throw new TypeError('resolveAccessToken is required');
+  }
+  if (nativeToolRunner !== undefined && typeof nativeToolRunner !== 'function') {
+    throw new TypeError('nativeToolRunner must be a function');
   }
   const blobCache = createImageBlobCache();
   const prefixCacheEnabled = Boolean(prefixCache);
@@ -399,6 +404,8 @@ export function createOpenCodeFetch({
           {
             openTurn,
             ...(uploadImages ? { uploadImages } : {}),
+            ...(nativeToolRunner ? { nativeToolRunner } : {}),
+            ...(allowModelDowngrade ? { allowModelDowngrade: true } : {}),
             blobCache,
             modelAlias: payload.model,
             allowAutoModel: isAuto,

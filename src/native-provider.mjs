@@ -216,7 +216,7 @@ const IDLE_TIMEOUT_SENTINEL = Symbol('IDLE_TIMEOUT_SENTINEL');
 export const EXECUTE_NATIVE_TURN = Symbol('executeNativeTurn');
 
 export class NativeDirectProvider {
-  constructor(authManager, { openTurn, uploadImages = uploadNativeImages, downloadImages = downloadRemoteImages, deleteConversation = undefined, nativeToolRunner = undefined, blobCache = createImageBlobCache(), timeoutMs = 600_000, postCompleteGraceMs = 2_000, postToolIdleMs = 6_000, postOutputIdleMs = 15_000, postOutputToolIdleMs = undefined, maxPostOutputThoughtHoldMs = undefined, modelAlias = 'gemini-neon', continuation = false, allowTextSnapshotReplacement = false, allowAutoModel = false } = {}) {
+  constructor(authManager, { openTurn, uploadImages = uploadNativeImages, downloadImages = downloadRemoteImages, deleteConversation = undefined, nativeToolRunner = undefined, allowModelDowngrade = false, blobCache = createImageBlobCache(), timeoutMs = 600_000, postCompleteGraceMs = 2_000, postToolIdleMs = 6_000, postOutputIdleMs = 15_000, postOutputToolIdleMs = undefined, maxPostOutputThoughtHoldMs = undefined, modelAlias = 'gemini-neon', continuation = false, allowTextSnapshotReplacement = false, allowAutoModel = false } = {}) {
     if (!authManager || typeof authManager.getValidAccessToken !== 'function') throw new TypeError('authManager.getValidAccessToken required');
     if (typeof openTurn !== 'function') throw new TypeError('openTurn required');
     if (typeof uploadImages !== 'function') throw new TypeError('uploadImages required');
@@ -250,6 +250,7 @@ export class NativeDirectProvider {
     this.blobCache = blobCache ?? null;
     if (typeof allowTextSnapshotReplacement !== 'boolean') throw new TypeError('invalid snapshot policy');
     this.allowTextSnapshotReplacement = allowTextSnapshotReplacement;
+    this.allowModelDowngrade = allowModelDowngrade === true;
     this.allowAutoModel = allowAutoModel;
     this.modelAlias = resolvedAlias; this.continuationEnabled = false;
   }
@@ -382,9 +383,10 @@ export class NativeDirectProvider {
     }
     const isAutoModel = this.allowAutoModel && body.model === 'gemini-auto';
     const modeCategory = isAutoModel ? null : MODEL_MODES[body.model];
-    const modeMatches = mode => isAutoModel
+    const lenientModel = this.allowModelDowngrade === true;
+    const modeMatches = mode => lenientModel || (isAutoModel
       ? (mode === null || (Number.isSafeInteger(mode) && mode >= 0 && mode <= 64))
-      : mode === modeCategory;
+      : mode === modeCategory);
     if (context.signal?.aborted) fail('NATIVE_TURN_ABORTED', 499);
     const controller = new AbortController();
     const note = (name, values) => observeNative(context.nativeDiagnostic, 'event', name, values);
@@ -410,7 +412,7 @@ export class NativeDirectProvider {
     const includeThoughts = context.includeThoughts === true && !body.native_search && !body.native_youtube;
     let reasoningContent = '', thoughtSnapshot = '', reasoningBytes = 0, sentReasoningLength = 0, thoughtEmissionDisabled = false, thoughtWrapped12_1_1 = false;
     let observedFallback = null, downgradeReason = null, observedAttribution = null;
-    const attributionMatches = value => (!requiresHydrogen || HYDROGEN_ATTRIBUTION.test(value ?? '')) && (!requiresNeon || NEON_ATTRIBUTION.test(value ?? '')) && (!requiresCarbon || CARBON_ATTRIBUTION.test(value ?? ''));
+    const attributionMatches = value => lenientModel || (!requiresHydrogen || HYDROGEN_ATTRIBUTION.test(value ?? '')) && (!requiresNeon || NEON_ATTRIBUTION.test(value ?? '')) && (!requiresCarbon || CARBON_ATTRIBUTION.test(value ?? ''));
     const attributionVerified = () => attributionMatches(observedAttribution);
     let snapshotId = null, revisionCount = 0, quotaObservation = null, quotaFrames = 0;
     let capturedContinuation = null, observed1003ConvId = null, observed1014ConvId = null, convIdConflict = false, continuationHandleRejection = null;
@@ -830,7 +832,7 @@ export class NativeDirectProvider {
           }
           // Final generate evidence must name the requested mode unless auto selection is enabled.
           // Prior proven rejection is sticky; an unresolved zero is not a proven downgrade.
-          if (!isAutoModel) {
+          if (!isAutoModel && !lenientModel) {
             if (observedMode !== null && observedMode !== 0 && observedMode !== modeCategory) downgrade = true;
             if (info.fallback === 1 || (info.downgradeReason !== null && info.downgradeReason !== undefined && info.downgradeReason !== 0)) downgrade = true;
           }

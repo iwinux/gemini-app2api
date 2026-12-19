@@ -8,6 +8,7 @@
 // paste-redirect sign-in offered first, for magpie running in a container.
 import { createGeminiAppOpenCodePlugin } from '../opencode/index.js';
 import { OPENCODE_MODELS, PROVIDER_ID } from '../opencode/models.js';
+import { runNativeToolTurn } from '../../src/gateway/native-search-diagnostic.mjs';
 
 // SEARCH_MODEL is the model magpie searches with (see the README): a key of
 // its own, which the fetch below turns into gemini-hydrogen with Google's own
@@ -87,10 +88,17 @@ function orderMethods(methods, signInMethod) {
 }
 
 export function createMagpiePlugin(deps = {}) {
-  const { signInMethod, ...authDeps } = deps;
+  const { signInMethod, nativeToolRunner = runNativeToolTurn, ...authDeps } = deps;
   // accepting Google's terms is part of signing in, not a switch: with it off
-  // the provider answers 412 NATIVE_PRECONDITION_REQUIRED to every request
-  const opencode = createGeminiAppOpenCodePlugin({ acceptTerms: true, ...authDeps });
+  // the provider answers 412 NATIVE_PRECONDITION_REQUIRED to every request.
+  // the native tool runner is what lets a search turn (`native_search`) run
+  // at all: the OpenCode extension leaves it to the host to supply
+  const opencode = createGeminiAppOpenCodePlugin({
+    acceptTerms: true,
+    nativeToolRunner,
+    allowModelDowngrade: true,
+    ...authDeps,
+  });
 
   return async function geminiAppPlugin(input = {}, options = {}) {
     const hooks = await opencode(input, options);
